@@ -1,0 +1,70 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Chakra Petch", sans-serif;
+  --font-sans: "Plus Jakarta Sans", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #090c11;
+    color: #f1f5f9;
+    font-family: "Plus Jakarta Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.rr-touch-btn {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+
+.rr-safe-pad {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+}
+
+/* Portrait device rotation prompt for mobile landscape-first gameplay */
+.rr-rotate-overlay {
+  display: none;
+}
+@media screen and (max-width: 640px) and (orientation: portrait) {
+  .rr-rotate-overlay {
+    display: flex;
+  }
+}
+
+/* Custom thin scrollbars for garage/map lists */
+.rr-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+.rr-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.rr-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.rr-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+}
+.rr-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(229, 57, 53, 0.8);
+}

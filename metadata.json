@@ -1,0 +1,6 @@
+{
+  "name": "ROHAN RACING",
+  "description": "Realistic 3D racing game featuring 20 cars, 10 motorcycles, dirt/snow/highway racing modes, AI vehicle matching, garage purchasing with Racing Credits, and free roam.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
