@@ -1,0 +1,10 @@
+# Ignore Gradle build caches, local SDK paths, and private keystores
+.gradle/
+build/
+app/build/
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.idea/
+*.iml

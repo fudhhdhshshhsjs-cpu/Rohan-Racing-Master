@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer racing crest -->
+    <path
+        android:fillColor="#121822"
+        android:strokeColor="#F59E0B"
+        android:strokeWidth="2.8"
+        android:pathData="M54,22 L80,32 L76,66 L54,84 L32,66 L28,32 Z" />
+    <!-- Dynamic checkered/chevron speed stripe -->
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M34,42 L50,42 L43,66 L27,66 Z" />
+    <!-- Stylized geometric racing R chevron emblem -->
+    <path
+        android:fillColor="#F59E0B"
+        android:pathData="M46,35 L66,35 C72,35 75,39 74,45 C73,50 69,53 63,54 L70,69 L60,69 L54,55 L49,55 L46,69 L38,69 Z M52,42 L50,49 L60,49 C63,49 65,48 65,45.5 C65,43 64,42 61,42 Z" />
+    <!-- Lower gold accent bar -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M41,72 L67,72 L64,76 L44,76 Z" />
+</vector>
