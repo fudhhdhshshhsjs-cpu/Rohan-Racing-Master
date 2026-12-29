@@ -41,7 +41,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -129,10 +128,14 @@ class MainActivity : ComponentActivity() {
                         finish()
                     },
                     onReloadAfterCrash = {
-                        rendererCrashed = false
+                        webView?.let { dead ->
+                            (dead.parent as? ViewGroup)?.removeView(dead)
+                            dead.destroy()
+                        }
+                        webView = null
                         isGameLoaded = false
                         loadProgress = 0.08f
-                        webView?.reload()
+                        rendererCrashed = false
                     },
                     createGameWebView = ::buildConfiguredWebView
                 )
@@ -222,6 +225,11 @@ class MainActivity : ComponentActivity() {
                     view: WebView?,
                     detail: RenderProcessGoneDetail?
                 ): Boolean {
+                    view?.let { dead ->
+                        (dead.parent as? ViewGroup)?.removeView(dead)
+                        dead.destroy()
+                    }
+                    webView = null
                     rendererCrashed = true
                     isGameLoaded = true
                     return true
@@ -305,10 +313,6 @@ private fun RohanRacingScreen(
     onReloadAfterCrash: () -> Unit,
     createGameWebView: () -> WebView,
 ) {
-    DisposableEffect(Unit) {
-        onDispose { }
-    }
-
     Box(
         modifier = Modifier
             .fillMaxSize()

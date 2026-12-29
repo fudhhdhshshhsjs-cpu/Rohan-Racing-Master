@@ -8,43 +8,75 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      ANDROID_COMPILE_SDK: "35"
+      ANDROID_BUILD_TOOLS: "35.0.0"
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node.js 20
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Install web dependencies & build offline bundle
+      - name: Install web dependencies & bundle offline game assets
         run: |
-          npm install
-          npx vite build --base=./ --outDir android/app/src/main/assets/www
-          sed -i '/fonts\.googleapis\.com/d; /fonts\.gstatic\.com/d' android/app/src/main/assets/www/index.html
+          npm install --no-audit --no-fund
+          node android/prepare-assets.mjs
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
-          distribution: temurin
+          distribution: 'temurin'
           java-version: '17'
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK 35 & Build Tools 35.0.0
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platform-tools" "platforms;android-${ANDROID_COMPILE_SDK}" "build-tools;${ANDROID_BUILD_TOOLS}"
+          echo "sdk.dir=${SDK_DIR}" > android/local.properties
+          ls -la "${SDK_DIR}/platforms/android-${ANDROID_COMPILE_SDK}" "${SDK_DIR}/build-tools/${ANDROID_BUILD_TOOLS}"
 
       - name: Set up Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Build installable Release APK
+      - name: Generate Gradle Wrapper & Build Signed Release APK
         working-directory: android
-        run: gradle assembleRelease --no-daemon
+        run: |
+          gradle wrapper --gradle-version 8.9 --no-daemon
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
 
-      - name: Upload APK artifact
+      - name: Verify APK Exists & Signature Is Valid
+        run: |
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APK_PATH="$(find android/app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          if [ -z "${APK_PATH}" ] || [ ! -s "${APK_PATH}" ]; then
+            echo "ERROR: No non-empty release APK found!"
+            ls -la android/app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+          echo "Found APK: ${APK_PATH}"
+          ls -lh "${APK_PATH}"
+          "${SDK_DIR}/build-tools/${ANDROID_BUILD_TOOLS}/apksigner" verify --verbose "${APK_PATH}"
+          mkdir -p release-output
+          cp "${APK_PATH}" "release-output/RohanRacingMaster-v1.0.0-release.apk"
+          ls -lh release-output/
+
+      - name: Upload Downloadable APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: RohanRacingMaster-APK
-          path: android/app/build/outputs/apk/release/*.apk
+          path: release-output/RohanRacingMaster-v1.0.0-release.apk
           if-no-files-found: error
+          retention-days: 30

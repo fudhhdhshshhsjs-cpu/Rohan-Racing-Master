@@ -32,6 +32,7 @@ val hasReleaseSigning =
 android {
     namespace = "com.rohanracing.master"
     compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         applicationId = "com.rohanracing.master"
@@ -59,13 +60,12 @@ android {
     buildTypes {
         getByName("debug") {
             isMinifyEnabled = false
-            applicationIdSuffix = ""
         }
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
-            // Uses your custom release keystore when provided, otherwise falls back to debug
-            // signing so `assembleRelease` produces an installable APK out of the box.
+            // Uses custom release keystore when provided, otherwise falls back to debug
+            // signing so `assembleRelease` produces a signed, installable APK out of the box.
             signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
@@ -100,6 +100,10 @@ android {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
     }
+}
+
+kotlin {
+    jvmToolchain(17)
 }
 
 dependencies {
